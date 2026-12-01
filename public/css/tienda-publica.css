@@ -264,3 +264,18 @@ body.tp {
 /* Botón "Panel" (solo personal con sesión) */
 .tp-ir-panel { background: #0f172a; color: #fff !important; }
 .tp-ir-panel:hover { background: #1e293b; }
+
+/* ---------- Imágenes de producto: siempre el mismo tamaño ----------
+   El cuadro es cuadrado y la imagen se ajusta dentro sin recortarse ni deformarse,
+   sea vertical, horizontal o con fondo blanco. */
+.tp-card-img, .tp-galeria, .tp-categoria-img { position: relative; overflow: hidden; aspect-ratio: 1 / 1; height: auto; }
+.tp-card-img img, .tp-galeria img, .tp-categoria-img img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; object-position: center; background: #fff;
+}
+.tp-card-img img { padding: .75rem; }
+.tp-galeria img { padding: 1.25rem; }
+.tp-categoria-img img { padding: .5rem; }
+.tp-card-img .tp-sin-img { position: absolute; inset: 0; }
+.tp-card-img { background: #fff; border-bottom: 1px solid #f1f5f9; }
+.tp-linea-img img, .tp-mini-img img { object-fit: contain; background: #fff; }
