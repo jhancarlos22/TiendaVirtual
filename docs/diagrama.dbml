@@ -1,0 +1,453 @@
+// Diagrama de la base de datos de Tienda Virtual (formato DBML: pégalo en https://dbdiagram.io)
+
+// ===== Usuarios =====
+Table users {
+    id integer [pk]
+    name varchar
+    email varchar
+    email_verified_at datetime [null]
+    password varchar
+    remember_token varchar [null]
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table personals {
+    id integer [pk]
+    usuario_id integer [ref: > users.id]
+    nombres varchar
+    apellidos varchar
+    tipo_documento varchar
+    numero_documento varchar
+    fecha_nacimiento date [null]
+    genero varchar [null]
+    estado_civil varchar [null]
+    nacionalidad varchar [null]
+    telefono varchar [null]
+    telefono_secundario varchar [null]
+    direccion varchar [null]
+    referencia_direccion varchar [null]
+    pais varchar [null]
+    departamento varchar [null]
+    provincia varchar [null]
+    distrito varchar [null]
+    codigo_postal varchar [null]
+    profesion varchar [null]
+    ocupacion varchar [null]
+    foto varchar [null]
+    descripcion text [null]
+    estado tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table roles {
+    id integer [pk]
+    name varchar
+    guard_name varchar
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table permissions {
+    id integer [pk]
+    name varchar
+    guard_name varchar
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table model_has_roles {
+    role_id integer [pk, ref: > roles.id]
+    model_type varchar [pk]
+    model_id integer [pk]
+}
+
+Table model_has_permissions {
+    permission_id integer [pk, ref: > permissions.id]
+    model_type varchar [pk]
+    model_id integer [pk]
+}
+
+Table role_has_permissions {
+    permission_id integer [pk, ref: > permissions.id]
+    role_id integer [pk, ref: > roles.id]
+}
+
+// ===== Productos =====
+Table categorias {
+    id integer [pk]
+    parent_id integer [null, ref: > categorias.id]
+    nombre varchar
+    slug varchar
+    descripcion varchar [null]
+    orden integer
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table marcas {
+    id integer [pk]
+    nombre varchar
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table unidades {
+    id integer [pk]
+    codigo varchar
+    nombre varchar
+    abreviatura varchar
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table productos {
+    id integer [pk]
+    categoria_id integer [ref: > categorias.id]
+    marca_id integer [null, ref: > marcas.id]
+    unidad_id integer [null, ref: > unidades.id]
+    sku varchar
+    nombre varchar
+    slug varchar
+    descripcion text [null]
+    precio numeric
+    precio_compra numeric
+    stock integer
+    stock_minimo integer
+    imagen varchar [null]
+    destacado tinyint
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table atributos {
+    id integer [pk]
+    nombre varchar
+    tipo varchar
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table atributo_valores {
+    id integer [pk]
+    atributo_id integer [ref: > atributos.id]
+    valor varchar
+    color varchar [null]
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table producto_variantes {
+    id integer [pk]
+    producto_id integer [ref: > productos.id]
+    sku varchar
+    precio numeric [null]
+    stock integer
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table atributo_valor_variante {
+    producto_variante_id integer [pk, ref: > producto_variantes.id]
+    atributo_valor_id integer [pk, ref: > atributo_valores.id]
+}
+
+Table movimientos_inventario {
+    id integer [pk]
+    producto_id integer [ref: > productos.id]
+    producto_variante_id integer [null, ref: > producto_variantes.id]
+    user_id integer [null, ref: > users.id]
+    tipo varchar
+    cantidad integer
+    stock_resultante integer
+    motivo varchar
+    referencia varchar [null]
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+// ===== Clientes =====
+Table clientes {
+    id integer [pk]
+    tipo_documento varchar
+    numero_documento varchar [null]
+    nombre varchar
+    email varchar [null]
+    telefono varchar [null]
+    direccion varchar [null]
+    departamento varchar [null]
+    provincia varchar [null]
+    distrito varchar [null]
+    notas text [null]
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+// ===== Envíos =====
+Table zonas_envio {
+    id integer [pk]
+    nombre varchar
+    departamento varchar [null]
+    distritos text [null]
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table transportistas {
+    id integer [pk]
+    nombre varchar
+    ruc varchar [null]
+    telefono varchar [null]
+    email varchar [null]
+    url_seguimiento varchar [null]
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table tarifas_envio {
+    id integer [pk]
+    zona_envio_id integer [ref: > zonas_envio.id]
+    transportista_id integer [null, ref: > transportistas.id]
+    nombre varchar
+    precio numeric
+    gratis_desde numeric [null]
+    dias_min integer
+    dias_max integer
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+// ===== Pagos =====
+Table pasarelas_pago {
+    id integer [pk]
+    nombre varchar
+    proveedor varchar
+    modo varchar
+    clave_publica varchar [null]
+    clave_secreta text [null]
+    comision_porcentaje numeric
+    comision_fija numeric
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table metodos_pago {
+    id integer [pk]
+    nombre varchar
+    tipo varchar
+    pasarela_pago_id integer [null, ref: > pasarelas_pago.id]
+    instrucciones text [null]
+    orden integer
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table transacciones {
+    id integer [pk]
+    pedido_id integer [ref: > pedidos.id]
+    metodo_pago_id integer [null, ref: > metodos_pago.id]
+    pasarela_pago_id integer [null, ref: > pasarelas_pago.id]
+    tipo varchar
+    monto numeric
+    comision numeric
+    estado varchar
+    referencia varchar [null]
+    notas varchar [null]
+    user_id integer [null, ref: > users.id]
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+// ===== Promociones =====
+Table cupones {
+    id integer [pk]
+    codigo varchar
+    tipo varchar
+    valor numeric
+    minimo_compra numeric
+    usos_maximos integer [null]
+    usos integer
+    fecha_inicio date [null]
+    fecha_fin date [null]
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table descuentos {
+    id integer [pk]
+    nombre varchar
+    tipo varchar
+    valor numeric
+    aplica_a varchar
+    categoria_id integer [null, ref: > categorias.id]
+    producto_id integer [null, ref: > productos.id]
+    fecha_inicio datetime
+    fecha_fin datetime
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table banners {
+    id integer [pk]
+    titulo varchar
+    subtitulo varchar [null]
+    imagen varchar
+    enlace varchar [null]
+    ubicacion varchar
+    orden integer
+    fecha_inicio date [null]
+    fecha_fin date [null]
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+// ===== Pedidos =====
+Table estados_pedido {
+    id integer [pk]
+    nombre varchar
+    slug varchar
+    color varchar
+    orden integer
+    es_inicial tinyint
+    es_final tinyint
+    devuelve_stock tinyint
+    notificar_cliente tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table pedidos {
+    id integer [pk]
+    codigo varchar
+    comprobante varchar [null]
+    cliente_id integer [ref: > clientes.id]
+    estado_pedido_id integer [ref: > estados_pedido.id]
+    user_id integer [null, ref: > users.id]
+    plataforma_id integer [null, ref: > plataformas.id]
+    metodo_pago_id integer [null, ref: > metodos_pago.id]
+    cupon_id integer [null, ref: > cupones.id]
+    tarifa_envio_id integer [null, ref: > tarifas_envio.id]
+    transportista_id integer [null, ref: > transportistas.id]
+    subtotal numeric
+    descuento numeric
+    envio numeric
+    total numeric
+    direccion_envio varchar [null]
+    distrito varchar [null]
+    tracking varchar [null]
+    notas text [null]
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table pedido_items {
+    id integer [pk]
+    pedido_id integer [ref: > pedidos.id]
+    producto_id integer [null, ref: > productos.id]
+    producto_variante_id integer [null, ref: > producto_variantes.id]
+    descripcion varchar
+    cantidad integer
+    precio numeric
+    subtotal numeric
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table pedido_historial {
+    id integer [pk]
+    pedido_id integer [ref: > pedidos.id]
+    estado_pedido_id integer [ref: > estados_pedido.id]
+    user_id integer [null, ref: > users.id]
+    comentario varchar [null]
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table devoluciones {
+    id integer [pk]
+    codigo varchar
+    pedido_id integer [null, ref: > pedidos.id]
+    cliente_id integer [ref: > clientes.id]
+    tipo varchar
+    motivo varchar
+    detalle text
+    monto_reembolso numeric
+    reponer_stock tinyint
+    estado varchar
+    respuesta text [null]
+    respondido_en datetime [null]
+    user_id integer [null, ref: > users.id]
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+// ===== Configuración =====
+Table configuraciones {
+    id integer [pk]
+    clave varchar
+    valor text [null]
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table monedas {
+    id integer [pk]
+    codigo varchar
+    nombre varchar
+    simbolo varchar
+    tipo_cambio numeric
+    principal tinyint
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table plataformas {
+    id integer [pk]
+    nombre varchar
+    url varchar [null]
+    comision numeric
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table plantillas_email {
+    id integer [pk]
+    evento varchar
+    asunto varchar
+    cuerpo text
+    activo tinyint
+    created_at datetime [null]
+    updated_at datetime [null]
+}
+
+Table tareas_programadas {
+    id integer [pk]
+    nombre varchar
+    accion varchar
+    parametro integer [null]
+    frecuencia varchar
+    hora varchar
+    dia_semana integer
+    activo tinyint
+    ultima_ejecucion datetime [null]
+    ultimo_resultado varchar [null]
+    created_at datetime [null]
+    updated_at datetime [null]
+}
